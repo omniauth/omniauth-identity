@@ -333,7 +333,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
-    nomono (1.1.18)
+    nomono (1.1.19)
       version_gem (~> 1.1, >= 1.1.17)
     omniauth (2.4.2)
       hashie (>= 3.5.2)
@@ -701,7 +701,7 @@ DEPENDENCIES
   kramdown (~> 2.6, >= 2.6.1)
   kramdown-parser-gfm (~> 1.1)
   mutex_m (~> 0.2)
-  nomono (~> 1.1, >= 1.1.18)
+  nomono (~> 1.1, >= 1.1.19)
   omniauth-identity!
   ostruct (~> 0.6, >= 0.6.1)
   rack-test (~> 1)
@@ -827,7 +827,7 @@ CHECKSUMS
   nokogiri (1.19.7-x86_64-darwin) sha256=508e81e8c5f84aaa240dce981bf1c43faae60808726f0ce7024ee92effc5cafe
   nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
   nokogiri (1.19.7-x86_64-linux-musl) sha256=464d1f3dfb0d53cf54c0c6a7e23e8e91cf68ec3cafc2b27dc4a7682f2d9bf546
-  nomono (1.1.18) sha256=e685e9519143bebabfbcbca3cb32dfbe377a33a3118347240516eb300e4c7385
+  nomono (1.1.19) sha256=bbfe8ed35e7caad79791221981a7918882fd37d4b487d61dc5308052856d312e
   omniauth (2.4.2) sha256=c2c94fa578de19a4eb90150c96cd80c316ceb6e067d4fd1c7921048dcc882a65
   omniauth-identity (3.2.1)
   openssl (4.0.2) sha256=1037ad2868ae58df9ad917891c0c0f9815a1172f6846d4bcdd508e4c2ee747c2
