@@ -1,5 +1,5 @@
 {
-  "spec/omniauth/strategies/identity_spec.rb:4035457592": [
+  "spec/omniauth/strategies/identity_spec.rb:1483786257": [
     [53, 9, 63, "RSpec/LeakyLocalVariable: Do not use local variables defined outside of examples inside of them.", 4024977967],
     [54, 9, 47, "RSpec/LeakyLocalVariable: Do not use local variables defined outside of examples inside of them.", 2937627495],
     [55, 9, 47, "RSpec/LeakyLocalVariable: Do not use local variables defined outside of examples inside of them.", 359943335]
