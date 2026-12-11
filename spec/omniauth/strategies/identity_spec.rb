@@ -31,7 +31,7 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
       opts = identity_options.reverse_merge({model: anon_ar})
       script_name = app_options[:script_name]
       self.app = Rack::Builder.app do
-        use Rack::Session::Cookie, secret: "1234567890qwertyuiop"
+        use Rack::Session::Cookie, secret: SecureRandom.hex(32)
         if script_name
           map script_name do
             use OmniAuth::Strategies::Identity, opts

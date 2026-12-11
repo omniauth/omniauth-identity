@@ -174,6 +174,7 @@ Gem::Specification.new do |spec|
   # spec.add_development_dependency("webmock", ">= 3")                    # Last version to support ruby >= 2.3
   spec.add_development_dependency("activerecord", ">= 5")                           # ruby >= 2.2.2
   spec.add_development_dependency("anonymous_active_record", "~> 1.0", ">= 1.0.9")  # ruby >= 2.4
-  spec.add_development_dependency("rack-test", "~> 1")                              # ruby >= 2.0
+  spec.add_development_dependency("rack-session", ">= 1")                           # ruby >= 2.4, Rack::Session moved out of rack in v3
+  spec.add_development_dependency("rack-test", ">= 1")                              # ruby >= 2.0
   spec.add_development_dependency("rspec-pending_for", "~> 0.0", ">= 0.0.17")       # ruby >= 2.3, used to skip specs on incompatible Rubies
 end

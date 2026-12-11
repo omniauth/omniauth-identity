@@ -26,29 +26,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+# kettle-jem:freeze
+# These jobs bundle the generated appraisal gemfile directly instead of going
+# through `appraisal`. appraisal2 clears $BUNDLER_VERSION by passing nil in the
+# subprocess env, which JRuby 9.2 turns into an empty string, and its RubyGems
+# then fails to find a bundler matching "".
   test:
     name: Specs ${{ matrix.ruby }} ${{ matrix.appraisal }}${{ matrix.name_extra || '' }}
     if: "!contains(github.event.commits[0].message, '[ci skip]') && !contains(github.event.commits[0].message, '[skip ci]')"
     runs-on: ubuntu-22.04
     continue-on-error: ${{ matrix.experimental || endsWith(matrix.ruby, 'head') }}
     env: # $BUNDLE_GEMFILE must be set at job level, so it is set for all steps
-      BUNDLE_GEMFILE: ${{ github.workspace }}/${{ matrix.gemfile }}.gemfile
+      BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/${{ matrix.gemfile }}.gemfile
     strategy:
+      fail-fast: false
       matrix:
         include:
           # jruby-9.2 (targets Ruby 2.5 compatibility)
           - ruby: "jruby-9.2"
             appraisal: "ar-6-1-r2.6"
+            gemfile: "ar_6_1_r2.6"
             exec_cmd: "rake spec:orm:active_record"
-            gemfile: "Appraisal.root"
             rubygems: default
             bundler: default
 
           # jruby-9.3 (targets Ruby 2.6 compatibility)
           - ruby: "jruby-9.3"
             appraisal: "ar-6-1-r2.6"
+            gemfile: "ar_6_1_r2.6"
             exec_cmd: "rake spec:orm:active_record"
-            gemfile: "Appraisal.root"
             rubygems: default
             bundler: default
 
@@ -64,12 +70,9 @@ jobs:
           bundler: ${{ matrix.bundler }}
           bundler-cache: false
 
-      # Raw `bundle` will use the BUNDLE_GEMFILE set to matrix.gemfile (i.e. Appraisal.root)
-      # We need to do this first to get appraisal installed.
-      # NOTE: This does not use the main Gemfile at all.
-      - name: Install Root Appraisal
-        run: bundle
-      - name: Appraisal for ${{ matrix.ruby }}@${{ matrix.appraisal }}
-        run: bundle exec appraisal ${{ matrix.appraisal }} bundle
+      - name: Bundle ${{ matrix.appraisal }} for ${{ matrix.ruby }}
+        run: bundle install
+
       - name: Run ${{ matrix.exec_cmd }} on ${{ matrix.ruby }}@${{ matrix.appraisal }}
-        run: bundle exec appraisal ${{ matrix.appraisal }} bundle exec ${{ matrix.exec_cmd }}
+        run: bundle exec ${{ matrix.exec_cmd }}
+# kettle-jem:unfreeze
