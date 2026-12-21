@@ -99,6 +99,43 @@ RSpec.describe OmniAuth::Identity::SecurePassword do
     expect(instance.password_digest).to be_nil
   end
 
+  it "warns and re-raises when bcrypt cannot be loaded" do
+    klass = Class.new { include OmniAuth::Identity::SecurePassword }
+    allow(klass).to receive(:warn)
+    allow(klass).to receive(:require).and_call_original
+    allow(klass).to receive(:require).with("bcrypt").and_raise(LoadError)
+
+    expect { klass.has_secure_password(validations: false) }.to raise_error(LoadError)
+    expect(klass).to have_received(:warn).with(/bcrypt installed/)
+  end
+
+  it "warns and re-raises when active_model cannot be loaded" do
+    hide_const("ActiveModel")
+    klass = Class.new { include OmniAuth::Identity::SecurePassword }
+    allow(klass).to receive(:warn)
+    allow(klass).to receive(:require).and_call_original
+    allow(klass).to receive(:require).with("active_model").and_raise(LoadError)
+
+    expect { klass.has_secure_password }.to raise_error(LoadError)
+    expect(klass).to have_received(:warn).with(/active_model installed/)
+  end
+
+  it "uses the default bcrypt cost when ActiveModel::SecurePassword is not loaded" do
+    hide_const("ActiveModel::SecurePassword")
+    klass = Class.new do
+      include OmniAuth::Identity::SecurePassword
+
+      attr_accessor :password_digest
+
+      has_secure_password(validations: false)
+    end
+    allow(BCrypt::Password).to receive(:create).and_call_original
+
+    klass.new.password = "secret"
+
+    expect(BCrypt::Password).to have_received(:create).with("secret", cost: BCrypt::Engine.cost)
+  end
+
   it "tracks minimum bcrypt cost configuration" do
     begin
       described_class.min_cost = true

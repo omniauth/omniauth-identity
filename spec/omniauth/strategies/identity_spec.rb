@@ -98,6 +98,21 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
         end
       end
 
+      context "with a custom on_login handler" do
+        let(:identity_options) do
+          {
+            model: anon_ar,
+            on_login: ->(env) { [200, {"env" => env}, ["CUSTOM LOGIN"]] }
+          }
+        end
+
+        it "calls the handler instead of rendering the form" do
+          get "/auth/identity"
+
+          expect(last_response.body).to eq("CUSTOM LOGIN")
+        end
+      end
+
       context "when login is enabled" do
         context "when registration is enabled" do
           let(:identity_options) { {model: anon_ar, enable_registration: true, enable_login: true} }
@@ -235,6 +250,21 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
         it "triggers from /auth/identity/register by default" do
           get "/auth/identity/register"
           expect(last_response.body).to include("Register Identity")
+        end
+      end
+
+      context "with a custom on_registration handler" do
+        let(:identity_options) do
+          {
+            model: anon_ar,
+            on_registration: ->(env) { [200, {"env" => env}, ["CUSTOM REGISTRATION"]] }
+          }
+        end
+
+        it "calls the handler instead of rendering the form" do
+          get "/auth/identity/register"
+
+          expect(last_response.body).to eq("CUSTOM REGISTRATION")
         end
       end
 
