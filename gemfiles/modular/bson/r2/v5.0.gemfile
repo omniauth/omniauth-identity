@@ -1,2 +1,8 @@
 # Ruby >= 2.6
-gem "bson", "~> 5.0", ">= 5.0.2"
+if RUBY_ENGINE == "jruby" && Gem::Version.new(JRUBY_VERSION) < Gem::Version.new("9.4")
+  # bson 5.2.1's Java extension calls RubyFixnum.newFixnum(Ruby, int), which
+  # JRuby 9.3 does not have, so loading mongo fails with NoSuchMethodError.
+  gem "bson", "~> 5.0", ">= 5.0.2", "< 5.2.1"
+else
+  gem "bson", "~> 5.0", ">= 5.0.2"
+end
