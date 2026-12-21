@@ -34,6 +34,11 @@ jobs:
     timeout-minutes: 30
     env: # $BUNDLE_GEMFILE must be set at job level, so it is set for all steps
       BUNDLE_GEMFILE: ${{ github.workspace }}/Appraisal.root.gemfile
+    # kettle-jem:freeze
+    # No macos-latest entry: GitHub's macOS arm64 runners are often at
+    # capacity, and a job that never gets a runner ends as cancelled, which
+    # fails the commit's status and blocks Dependabot auto-merge. This gem is
+    # pure Ruby, so ubuntu-latest covers it.
     strategy:
       matrix:
         include:
@@ -44,12 +49,7 @@ jobs:
             exec_cmd: "kettle-test"
             rubygems: latest
             bundler: latest
-          - ruby: "ruby"
-            appraisal: "current"
-            os: macos-latest
-            exec_cmd: "kettle-test"
-            rubygems: latest
-            bundler: latest
+    # kettle-jem:unfreeze
 
     steps:
       - name: Remove eMudhra roots from the macOS CA bundle
