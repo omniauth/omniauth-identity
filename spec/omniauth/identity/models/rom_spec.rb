@@ -105,6 +105,14 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("rom", "
           expect(authenticated).to(be(false))
         end
 
+        it "returns false when the stored digest is not a valid bcrypt hash" do
+          identity_data = {email: "test@example.com", password_digest: "not-a-bcrypt-hash"}
+          ROM_CONTAINER.relations[:rom_test_identities].insert(identity_data)
+
+          authenticated = model_klass.authenticate({email: "test@example.com"}, "password")
+          expect(authenticated).to(be(false))
+        end
+
         it "returns false for non-existent user" do
           authenticated = model_klass.authenticate({email: "nonexistent@example.com"}, "password")
           expect(authenticated).to(be(false))
@@ -129,6 +137,20 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("rom", "
           expect(located.email).to(eq("test@example.com"))
           expect(located.name).to(eq("John Doe"))
           expect(located.owner).to(eq({id: owner_id, name: "John Doe"}))
+        end
+      end
+
+      describe "instance accessors" do
+        it "exposes the ROM tuple, owner id, and info hash" do
+          owner_id = ROM_CONTAINER.relations[:rom_test_owners].insert(name: "Jane Doe")
+          identity_data = {email: "jane@example.com", password_digest: BCrypt::Password.create("password"), owner_id: owner_id}
+          ROM_CONTAINER.relations[:rom_test_identities].insert(identity_data)
+
+          located = model_klass.locate("jane@example.com")
+          expect(located[:email]).to(eq("jane@example.com"))
+          expect(located.owner_id).to(eq(owner_id))
+          expect(located.to_hash).to(eq(located.info))
+          expect(located.to_hash["email"]).to(eq("jane@example.com"))
         end
       end
 
