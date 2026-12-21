@@ -501,3 +501,12 @@ appraise "sequel-5.86-r3" do
   eval_gemfile "modular/omniauth/r3/v2.1.gemfile"
   eval_gemfile "modular/x_std_libs/r3/libs.gemfile"
 end
+
+# kettle-jem:freeze
+appraise "perf" do
+  # Performance regression guards, for .github/workflows/perf.yml
+  # (Duel requires Ruby 3.3 or later)
+  eval_gemfile "modular/duel.gemfile"
+  eval_gemfile "modular/x_std_libs.gemfile"
+end
+# kettle-jem:unfreeze

@@ -21,6 +21,8 @@ I've summarized my thoughts in [this blog post](https://dev.to/galtzo/hostile-ta
 
 ## 🌻 Synopsis <a href="https://discord.gg/3qme4XHNKN"><img alt="Galtzo FLOSS Logo by Aboling0, CC BY-SA 4.0" src="https://logos.galtzo.com/assets/images/galtzo-floss/avatar-128px.svg" width="8%" align="right"/></a> <a href="https://ruby-toolbox.com"><img alt="ruby-lang Logo, Yukihiro Matsumoto, Ruby Visual Identity Team, CC BY-SA 2.5" src="https://logos.galtzo.com/assets/images/ruby-lang/avatar-128px.svg" width="8%" align="right"/></a>
 
+[![Duel](https://raw.githubusercontent.com/omniauth/omniauth-identity/duel/badge/badge.svg)](https://github.com/omniauth/omniauth-identity/actions/workflows/perf.yml)
+
 The `omniauth-identity` gem provides a way for applications to utilize a
 traditional username/password based authentication system without the need
 to give up the simple authentication flow provided by OmniAuth. Identity
