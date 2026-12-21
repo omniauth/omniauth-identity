@@ -13,8 +13,7 @@ elsif ruby_version >= Gem::Version.new("2.7")
   eval_gemfile "x_std_libs/r2/libs.gemfile"
 elsif ruby_version >= Gem::Version.new("2.5")
   eval_gemfile "x_std_libs/r2.6/libs.gemfile"
-elsif ruby_version >= Gem::Version.new("2.4")
-  eval_gemfile "x_std_libs/r2.4/libs.gemfile"
 else
-  eval_gemfile "x_std_libs/r2.3/libs.gemfile"
+  # The gemspec requires Ruby >= 2.4, so there is no older bucket to load.
+  eval_gemfile "x_std_libs/r2.4/libs.gemfile"
 end
