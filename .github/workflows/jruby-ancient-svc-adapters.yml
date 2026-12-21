@@ -26,24 +26,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+# kettle-jem:freeze
+# These jobs bundle the generated appraisal gemfile directly instead of going
+# through `appraisal`. appraisal2 clears $BUNDLER_VERSION by passing nil in the
+# subprocess env, which JRuby 9.2 turns into an empty string, and its RubyGems
+# then fails to find a bundler matching "".
   test:
     name: Specs ${{ matrix.ruby }} ${{ matrix.appraisal }}${{ matrix.name_extra || '' }}
     if: "!contains(github.event.commits[0].message, '[ci skip]') && !contains(github.event.commits[0].message, '[skip ci]')"
     runs-on: ubuntu-22.04
     continue-on-error: ${{ matrix.experimental || endsWith(matrix.ruby, 'head') }}
     env: # $BUNDLE_GEMFILE must be set at job level, so it is set for all steps
-      BUNDLE_GEMFILE: ${{ github.workspace }}/Appraisal.root.gemfile
+      BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/${{ matrix.gemfile }}.gemfile
     strategy:
+      fail-fast: false
       matrix:
         include:
           # jruby-9.2 (targets Ruby 2.5 compatibility)
           - ruby: "jruby-9.2"
             appraisal: "mongoid-7.3-b4.15"
+            gemfile: "mongoid_7.3_b4.15"
             exec_cmd: "rake spec:orm:mongoid"
             rubygems: default
             bundler: default
           - ruby: "jruby-9.2"
             appraisal: "mongoid-7.4-b4.15"
+            gemfile: "mongoid_7.4_b4.15"
             exec_cmd: "rake spec:orm:mongoid"
             rubygems: default
             bundler: default
@@ -51,16 +59,19 @@ jobs:
           # jruby-9.3 (targets Ruby 2.6 compatibility)
           - ruby: "jruby-9.3"
             appraisal: "mongoid-7.4-b5"
+            gemfile: "mongoid_7.4_b5"
             exec_cmd: "rake spec:orm:mongoid"
             rubygems: default
             bundler: default
           - ruby: "jruby-9.3"
             appraisal: "mongoid-8.1-r2.6"
+            gemfile: "mongoid_8.1_r2.6"
             exec_cmd: "rake spec:orm:mongoid"
             rubygems: default
             bundler: default
           - ruby: "jruby-9.3"
             appraisal: "couch-1.17-r2.6"
+            gemfile: "couch_1.17_r2.6"
             exec_cmd: "rake spec:orm:couch_potato"
             rubygems: default
             bundler: default
@@ -71,12 +82,10 @@ jobs:
         with:
           persist-credentials: false
 
-      # kettle-jem:freeze
       - name: Start adapter test services
         uses: ./.github/actions/start-adapter-services
         with:
           services: ${{ matrix.exec_cmd }}
-      # kettle-jem:unfreeze
 
       - name: Setup Ruby & RubyGems
         uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
@@ -86,20 +95,9 @@ jobs:
           bundler: ${{ matrix.bundler }}
           bundler-cache: false
 
-      - name: Bundle install for JRuby service adapters
-        run: |
-          bundle config set --local path "${RUNNER_TEMP}/bundle"
-          bundle install --jobs 1
+      - name: Bundle ${{ matrix.appraisal }} for ${{ matrix.ruby }}
+        run: bundle install --jobs 1
 
-      - name: "[Attempt 1] Appraisal for ${{ matrix.ruby }}@${{ matrix.appraisal }}"
-        id: bundleAppraisalAttempt1
-        run: bundle exec appraisal ${{ matrix.appraisal }} install
-        continue-on-error: true
-
-      - name: "[Attempt 2] Appraisal for ${{ matrix.ruby }}@${{ matrix.appraisal }}"
-        id: bundleAppraisalAttempt2
-        if: ${{ steps.bundleAppraisalAttempt1.outcome == 'failure' }}
-        run: bundle exec appraisal ${{ matrix.appraisal }} install
-
-      - name: Tests for ${{ matrix.ruby }} via ${{ matrix.exec_cmd }}
-        run: bundle exec appraisal ${{ matrix.appraisal }} bundle exec ${{ matrix.exec_cmd }}
+      - name: Run ${{ matrix.exec_cmd }} on ${{ matrix.ruby }}@${{ matrix.appraisal }}
+        run: bundle exec ${{ matrix.exec_cmd }}
+# kettle-jem:unfreeze

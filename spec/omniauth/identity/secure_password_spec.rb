@@ -75,7 +75,7 @@ RSpec.describe OmniAuth::Identity::SecurePassword do
     klass = stub_const("ValidationTestClass", Class.new)
     klass.include ActiveModel::Validations
     klass.include described_class
-    klass.attr_accessor :password_digest
+    klass.send(:attr_accessor, :password_digest) # attr_accessor is private before Ruby 2.5
     klass.has_secure_password
 
     instance = klass.new
