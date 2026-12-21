@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    allow:
+      - dependency-type: all
+    groups:
+      gems:
+        update-types: ["minor", "patch"]
+        patterns: ["*"]
     ignore:
       - dependency-name: "rubocop-lts"
   - package-ecosystem: "github-actions"
