@@ -220,6 +220,16 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
         end
       end
 
+      context "with locate conditions given as a Hash" do
+        let(:identity_options) { {model: anon_ar, locate_conditions: {"email" => "john"}} }
+
+        it "passes the conditions through as they are" do
+          allow(anon_ar).to receive("authenticate").with({"email" => "john"}, "awesome").and_return(user)
+          post "/auth/identity/callback", auth_key: "ignored", password: "awesome"
+          expect(anon_ar).to have_received("authenticate").with({"email" => "john"}, "awesome")
+        end
+      end
+
       context "with auth scopes" do
         let(:identity_options) do
           {
@@ -290,6 +300,25 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
         it "calls app" do
           post "/auth/identity/register"
           expect(last_response.body).to eq("HELLO!")
+        end
+      end
+
+      context "with a model that has no provider column" do
+        let(:providerless_ar) do
+          AnonymousActiveRecord.generate(
+            parent_klass: "OmniAuth::Identity::Models::ActiveRecord",
+            columns: OmniAuth::Identity::Model::SCHEMA_ATTRIBUTES | %w[password_digest],
+            connection_params: {adapter: distinguish_jdbc_driver ? "jdbcsqlite3" : "sqlite3", encoding: "utf8", database: ":memory:"}
+          ) do
+            auth_key :email
+          end
+        end
+        let(:identity_options) { {model: providerless_ar} }
+
+        it "registers the identity without a provider attribute" do
+          post "/auth/identity/register", name: "Awesome Dude", email: "awesome@example.com", password: "face", password_confirmation: "face"
+          expect(auth_hash["uid"]).to match(/\d+/)
+          expect(providerless_ar.last.email).to eq("awesome@example.com")
         end
       end
 

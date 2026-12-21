@@ -136,6 +136,49 @@ RSpec.describe OmniAuth::Identity::SecurePassword do
     expect(BCrypt::Password).to have_received(:create).with("secret", cost: BCrypt::Engine.cost)
   end
 
+  it "uses the minimum bcrypt cost when ActiveModel::SecurePassword asks for it" do
+    require "active_model"
+    allow(ActiveModel::SecurePassword).to receive(:min_cost).and_return(true)
+    klass = Class.new do
+      include OmniAuth::Identity::SecurePassword
+
+      attr_accessor :password_digest
+
+      has_secure_password(validations: false)
+    end
+    allow(BCrypt::Password).to receive(:create).and_call_original
+
+    klass.new.password = "secret"
+
+    expect(BCrypt::Password).to have_received(:create).with("secret", cost: BCrypt::Engine::MIN_COST)
+  end
+
+  it "defines only an attribute-specific authenticate method for other attributes" do
+    klass = Class.new do
+      include OmniAuth::Identity::SecurePassword
+
+      attr_accessor :recovery_password_digest
+
+      has_secure_password(:recovery_password, validations: false)
+    end
+
+    instance = klass.new
+    instance.recovery_password = "secret"
+
+    expect(instance.authenticate_recovery_password("secret")).to be(instance)
+    expect(instance).not_to respond_to(:authenticate)
+  end
+
+  it "treats an unset minimum bcrypt cost as false" do
+    original = described_class.min_cost
+    begin
+      described_class.min_cost = nil
+      expect(described_class.min_cost).to be(false)
+    ensure
+      described_class.min_cost = original
+    end
+  end
+
   it "tracks minimum bcrypt cost configuration" do
     begin
       described_class.min_cost = true

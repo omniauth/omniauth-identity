@@ -25,6 +25,14 @@ RSpec.describe OmniAuth::Identity::Model do
 
         Class.new(IdentityTestClass)
       end
+
+      it "skips super and filtering when neither is available" do
+        extender = Object.new.extend(OmniAuth::Identity::Model::ClassMethods)
+        subclass = Class.new
+
+        expect { extender.inherited(subclass) }.not_to raise_error
+        expect(subclass).not_to respond_to(:filtered_attributes)
+      end
     end
 
     describe "::auth_key" do
@@ -139,5 +147,21 @@ RSpec.describe OmniAuth::Identity::Model do
     identity_path = File.expand_path("../../../lib/omniauth/identity.rb", __dir__)
 
     expect { load identity_path }.not_to raise_error
+  end
+
+  it "keeps its auth sanitizer when it is loaded again" do
+    model_path = File.expand_path("../../../lib/omniauth/identity/model.rb", __dir__)
+    sanitizer = OmniAuth::Identity::AUTH_SANITIZER
+
+    verbose = $VERBOSE
+    begin
+      # Loading it again redefines its constants, which Ruby warns about.
+      $VERBOSE = nil
+      load model_path
+    ensure
+      $VERBOSE = verbose
+    end
+
+    expect(OmniAuth::Identity::AUTH_SANITIZER).to equal(sanitizer)
   end
 end
