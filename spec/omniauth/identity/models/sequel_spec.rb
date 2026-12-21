@@ -39,6 +39,31 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("sequel"
           expect(model_klass.locate(args)).to(eq("wakka"))
         end
       end
+
+      describe "::auth_key=" do
+        it "sets the auth key and validates its uniqueness" do
+          model_klass.auth_key = :email
+          expect(model_klass.auth_key).to(eq("email"))
+
+          email = "sequel-unique-#{SecureRandom.hex(4)}@example.com"
+          model_klass.new(email: email, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD).save
+          duplicate = model_klass.new(email: email, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD)
+
+          expect(duplicate).not_to(be_valid)
+          expect(duplicate.errors[:email]).to(include("is already taken"))
+        end
+      end
+
+      describe "#persisted?" do
+        it "is false before saving and true after" do
+          email = "sequel-persisted-#{SecureRandom.hex(4)}@example.com"
+          instance = model_klass.new(email: email, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD)
+
+          expect(instance.persisted?).to(be(false))
+          instance.save
+          expect(instance.persisted?).to(be(true))
+        end
+      end
     end
   end
 end

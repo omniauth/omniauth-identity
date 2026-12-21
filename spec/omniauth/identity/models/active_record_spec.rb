@@ -52,6 +52,19 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
         end
       end
 
+      describe "::auth_key=" do
+        it "sets the auth key and validates its uniqueness case-insensitively" do
+          model_klass.auth_key = :email
+          expect(model_klass.auth_key).to(eq("email"))
+
+          model_klass.create!(email: "Someone@example.com", password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD)
+          duplicate = model_klass.new(email: "someone@example.com", password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD)
+
+          expect(duplicate).not_to(be_valid)
+          expect(duplicate.errors[:email]).to(include("has already been taken"))
+        end
+      end
+
       describe "#inspect" do
         it "filters password-related attributes from ActiveRecord inspect output" do
           instance = model_klass.new(email: DEFAULT_EMAIL, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD)

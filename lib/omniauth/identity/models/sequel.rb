@@ -71,9 +71,9 @@ module OmniAuth
                 #     self.auth_key = :email
                 #   end
                 def auth_key=(key)
-                  super
+                  auth_key(key)
                   # Sequel version of validates_uniqueness_of! Does not incur ActiveRecord dependency!
-                  validates_uniqueness_of(:key, case_sensitive: false)
+                  validates_uniqueness_of(key)
                 end
 
                 # @!method self.locate(arguments)
