@@ -61,3 +61,8 @@ eval_gemfile "gemfiles/modular/x_std_libs.gemfile"
 
 # See unlocked_deps appraisal for more details on irb inclusion
 gem "irb", "~> 1.17" # ruby >= 2.7
+
+# kettle-jem:freeze
+# Performance regression guards (Duel requires Ruby 3.3 or later)
+eval_gemfile "gemfiles/modular/duel.gemfile"
+# kettle-jem:unfreeze

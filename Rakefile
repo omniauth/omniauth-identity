@@ -190,3 +190,17 @@ rescue LoadError
     warn("NOTE: stone_checksums isn't installed, or is disabled for #{RUBY_VERSION} in the current environment")
   end
 end
+
+# kettle-jem:freeze
+### PERFORMANCE TASKS
+# Duel's performance regression guards (see .duel.rb and duel/)
+begin
+  require "duel/rake_task"
+  Duel::RakeTask.new
+rescue LoadError
+  desc("(stub) duel is unavailable")
+  task("duel") do
+    warn("NOTE: duel isn't installed, or is disabled for #{RUBY_VERSION} in the current environment")
+  end
+end
+# kettle-jem:unfreeze
