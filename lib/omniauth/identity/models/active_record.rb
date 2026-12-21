@@ -53,7 +53,7 @@ module OmniAuth
         #   end
         class << self
           def auth_key=(key)
-            super
+            auth_key(key)
             validates_uniqueness_of(key, case_sensitive: false)
           end
 
