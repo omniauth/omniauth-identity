@@ -11,6 +11,10 @@ Duel.configure do |c|
   # this says otherwise).
   # c.library = "omniauth-identity"
 
+  # Each version runs on the Ruby its own mise.toml names, so a branch
+  # that upgrades Ruby is compared on each version's own Ruby.
+  c.ruby = :version_file
+
   # When the workflow comments on a pull request with the report: :always,
   # :results (passed or failed), :changes (failed, couldn't compare, or
   # faster), :failures (failed, or couldn't compare), :improvements
