@@ -50,6 +50,19 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
           allow(model_klass).to(receive(:where).with(args).and_return(["wakka"]))
           expect(model_klass.locate(args)).to(eq("wakka"))
         end
+
+        it "does not add a provider condition when the table has no provider column" do
+          providerless_klass = AnonymousActiveRecord.generate(
+            parent_klass: "OmniAuth::Identity::Models::ActiveRecord",
+            columns: OmniAuth::Identity::Model::SCHEMA_ATTRIBUTES | %w[password_digest],
+            connection_params: {adapter: distinguish_jdbc_driver ? "jdbcsqlite3" : "sqlite3", encoding: "utf8", database: ":memory:"}
+          )
+          args = {"email" => "open faced"}
+          allow(providerless_klass).to(receive(:where).with({"email" => "open faced"}).and_return(["wakka"]))
+
+          expect(providerless_klass.locate(args)).to(eq("wakka"))
+          expect(args).not_to(have_key("provider"))
+        end
       end
 
       describe "::auth_key=" do

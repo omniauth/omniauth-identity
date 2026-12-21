@@ -63,6 +63,26 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("rom", "
           located = model_klass.locate("nonexistent@example.com")
           expect(located).to(be_nil)
         end
+
+        it "returns nil without querying when the conditions have no auth key" do
+          allow(model_klass).to(receive(:rom_container).and_call_original)
+
+          expect(model_klass.locate({"login" => "bob"})).to(be_nil)
+          expect(model_klass).not_to(have_received(:rom_container))
+        end
+      end
+
+      describe "::rom_container" do
+        it "returns a container that is not callable as it is" do
+          container = Object.new
+          klass = Class.new do
+            include OmniAuth::Identity::Models::Rom
+
+            rom_container container
+          end
+
+          expect(klass.rom_container).to(equal(container))
+        end
       end
 
       describe "::authenticate" do
@@ -111,6 +131,12 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("rom", "
 
           authenticated = model_klass.authenticate({email: "test@example.com"}, "password")
           expect(authenticated).to(be(false))
+        end
+
+        it "returns false when the identity has no stored digest" do
+          identity = model_klass.new({id: 1, email: "test@example.com"})
+
+          expect(identity.authenticate("password")).to(be(false))
         end
 
         it "returns false for non-existent user" do
