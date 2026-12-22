@@ -64,6 +64,31 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("sequel"
           expect(instance.persisted?).to(be(true))
         end
       end
+
+      describe "saving a stored identity" do
+        let(:email) { "sequel-save-#{SecureRandom.hex(4)}@example.com" }
+        let(:identity) { model_klass.create(email: email, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD) }
+
+        it "takes Sequel's options" do
+          identity.email = "new-#{email}"
+          identity.save(columns: [:email], raise_on_failure: false)
+
+          expect(model_klass[identity.id].email).to(eq("new-#{email}"))
+        end
+
+        it "works through #save_changes" do
+          identity.email = "new-#{email}"
+          identity.save_changes
+
+          expect(model_klass[identity.id].email).to(eq("new-#{email}"))
+        end
+
+        it "works through #update" do
+          identity.update(email: "new-#{email}")
+
+          expect(model_klass[identity.id].email).to(eq("new-#{email}"))
+        end
+      end
     end
   end
 end
