@@ -276,6 +276,9 @@ class Identity
 end
 ```
 
+To let users register, also define `Identity.create(attributes)`, and return an identity without an `id` when it fails.
+There is an example in [spec/dummies/roda_app/models/roda_identity.rb](spec/dummies/roda_app/models/roda_identity.rb).
+
 ### Custom Auth Model
 
 To use a class other than the default, specify the <tt>:model</tt> option to a
@@ -362,6 +365,49 @@ object as a parameter.  Note that `model.auth_key` defaults to `email`, but is a
 Note: Be careful when customizing `locate_conditions`.  The best way to modify the conditions is
 to copy the default value, and then add to the hash.  Removing the default condition will almost
 always break things!
+
+### Testing Registration and Login
+
+Leave OmniAuth's test mode off in tests that register or log in through this strategy.
+With `OmniAuth.config.test_mode = true`, OmniAuth mocks the request and callback phases, and never runs the strategy.
+Nothing answers `/auth/identity/register` then, so a test that visits it, or posts a form to it, gets a 404
+([#26](https://github.com/omniauth/omniauth-identity/issues/26)).
+
+There is no external provider to mock here, so a test can go through the real thing, such as with
+[Capybara](https://github.com/teamcapybara/capybara) and its default `rack_test` driver:
+
+```ruby
+RSpec.describe "Registration", type: :feature do
+  # Only needed if the rest of your suite turns test mode on
+  before { OmniAuth.config.test_mode = false }
+  after { OmniAuth.config.test_mode = true }
+
+  it "makes a new user" do
+    visit "/auth/identity/register"
+    fill_in "name", with: "Bob Hope"
+    fill_in "email", with: "bob.hope@nbc.com"
+    fill_in "password", with: "password"
+    fill_in "password_confirmation", with: "password"
+
+    expect { click_button "Connect" }.to change(Identity, :count).by(1)
+  end
+
+  it "logs in" do
+    Identity.create!(name: "Bob Hope", email: "bob.hope@nbc.com", password: "password", password_confirmation: "password")
+
+    visit "/auth/identity"
+    fill_in "auth_key", with: "bob.hope@nbc.com"
+    fill_in "password", with: "password"
+    click_button "Connect"
+
+    expect(page).to have_current_path("/auth/identity/callback") # or wherever your callback redirects to
+  end
+end
+```
+
+These are the fields and the button of the built-in forms. With your own form, use its labels instead.
+
+Working examples for Rails, Sinatra, Roda, and Hanami are in [spec/integration](spec/integration).
 
 ### Customizing Other Things
 
