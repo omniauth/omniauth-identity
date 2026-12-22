@@ -60,6 +60,18 @@ module OmniAuth
               has_secure_password(validations: OmniAuth::Identity::Version.major < 4)
 
               class << self
+                # The errors that mean that an identity couldn't be registered because of its values.
+                #
+                # Saving an invalid identity raises, even without +raise_on_save_failure+, since ActiveModel's
+                # +validate!+ takes the place of Sequel's. The strategy rescues these to report a failed registration.
+                #
+                # @return [Array<Class>] exception classes
+                def registration_errors
+                  errors = [::Sequel::ValidationFailed, ::Sequel::ConstraintViolation]
+                  errors << ::ActiveModel::ValidationError if defined?(::ActiveModel::ValidationError)
+                  errors
+                end
+
                 # @!method self.auth_key=(key)
                 # Sets the authentication key for the model and adds uniqueness validation.
                 #

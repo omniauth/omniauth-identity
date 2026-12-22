@@ -168,13 +168,13 @@ module OmniAuth
           @identity = model.new(attributes)
           env["omniauth.identity"] = @identity
           if valid?
-            @identity.save
+            rescue_registration_errors(attributes) { @identity.save }
             registration_result
           else
             registration_failure(options[:validation_failure_message])
           end
         else
-          @identity = model.create(attributes)
+          @identity = rescue_registration_errors(attributes) { model.create(attributes) }
           env["omniauth.identity"] = @identity
           registration_result
         end
@@ -268,6 +268,19 @@ module OmniAuth
         # on_validation may run a Captcha or other validation mechanism
         # Must return true when validation passes, false otherwise
         !!options[:on_validation].call(env: env)
+      end
+
+      # Runs the block, which stores an identity. Some adapters raise when its values are invalid, instead of
+      # returning an identity that isn't persisted. They list those errors in +registration_errors+.
+      #
+      # @param attributes [Hash] the attributes of the identity
+      # @yieldreturn [Object] the result of storing the identity
+      # @return [Object] the block's result, or the identity that wasn't stored
+      def rescue_registration_errors(attributes)
+        yield
+      rescue *(model.respond_to?(:registration_errors) ? model.registration_errors : []) => e
+        log(:error, "Registration failed! #{e.class}: #{e.message}")
+        e.respond_to?(:model) ? e.model : model.new(attributes)
       end
 
       # Handles registration failure.

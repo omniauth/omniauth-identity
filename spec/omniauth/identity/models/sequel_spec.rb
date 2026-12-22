@@ -69,6 +69,101 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("sequel"
         end
       end
 
+      describe "::registration_errors" do
+        it "includes ActiveModel's error only when it's loaded" do
+          expect(model_klass.registration_errors).to(include(ActiveModel::ValidationError))
+
+          hide_const("ActiveModel")
+          expect(model_klass.registration_errors).to(eq([Sequel::ValidationFailed, Sequel::ConstraintViolation]))
+        end
+      end
+
+      describe "registration with the strategy" do
+        let(:email) { "sequel-register-#{SecureRandom.hex(4)}@example.com" }
+        let(:valid_params) { {email: email, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD} }
+        let(:strategy_options) { {} }
+        let(:app) do
+          options = {model: model_klass, fields: [:email]}.merge(strategy_options)
+          Rack::Builder.app do
+            use Rack::Session::Cookie, secret: SecureRandom.hex(32)
+            use OmniAuth::Strategies::Identity, options
+            run ->(env) { [200, {}, ["Signed in as #{env["omniauth.auth"].info.email}"]] }
+          end
+        end
+
+        it "signs in a valid identity" do
+          post "/auth/identity/register", valid_params
+
+          expect(last_response.body).to(eq("Signed in as #{email}"))
+        end
+
+        it "shows the form again for an invalid identity" do
+          post "/auth/identity/register", valid_params.merge(password_confirmation: "other")
+
+          expect(last_response.status).to(eq(200))
+          expect(last_response.body).to(include("One or more fields were invalid"))
+          expect(model_klass.where(email: email)).to(be_empty)
+        end
+
+        it "shows the form again when the database rejects the identity" do
+          begin
+            model_klass.db.add_index(:sequel_test_identities, :email, unique: true, name: :unique_email)
+            2.times { post "/auth/identity/register", valid_params }
+          ensure
+            model_klass.db.drop_index(:sequel_test_identities, :email, name: :unique_email)
+          end
+
+          expect(last_response.status).to(eq(200))
+          expect(last_response.body).to(include("One or more fields were invalid"))
+          expect(last_response.body).not_to(include("UNIQUE"))
+        end
+
+        it "still leaves other errors to OmniAuth" do
+          allow(OmniAuth.config).to(receive(:on_failure).and_return(->(env) { [500, {}, [env["omniauth.error"].message]] }))
+          allow(model_klass).to(receive(:create).and_raise(Sequel::DatabaseConnectionError, "gone"))
+          post "/auth/identity/register", valid_params
+
+          expect(last_response.status).to(eq(500))
+          expect(last_response.body).to(eq("gone"))
+        end
+
+        context "with on_failed_registration" do
+          let(:strategy_options) do
+            {on_failed_registration: ->(env) { [422, {}, [env["omniauth.identity"].errors.full_messages.join(", ")]] }}
+          end
+
+          it "calls it with the invalid identity" do
+            post "/auth/identity/register", valid_params.merge(password_confirmation: "other")
+
+            expect(last_response.status).to(eq(422))
+            expect(last_response.body).to(eq("Password confirmation doesn't match Password"))
+          end
+        end
+
+        context "with on_failed_registration and an identity that the database rejects" do
+          let(:strategy_options) { {on_failed_registration: ->(env) { [422, {}, [env["omniauth.identity"].email]] }} }
+
+          it "calls it with an identity that has the submitted values" do
+            allow(model_klass).to(receive(:create).and_raise(Sequel::UniqueConstraintViolation))
+            post "/auth/identity/register", valid_params
+
+            expect(last_response.status).to(eq(422))
+            expect(last_response.body).to(eq(email))
+          end
+        end
+
+        context "with on_validation" do
+          let(:strategy_options) { {on_validation: ->(**) { true }} }
+
+          it "shows the form again for an invalid identity" do
+            post "/auth/identity/register", valid_params.merge(password_confirmation: "other")
+
+            expect(last_response.status).to(eq(200))
+            expect(last_response.body).to(include("One or more fields were invalid"))
+          end
+        end
+      end
+
       describe "#persisted?" do
         it "is false before saving and true after" do
           email = "sequel-persisted-#{SecureRandom.hex(4)}@example.com"
