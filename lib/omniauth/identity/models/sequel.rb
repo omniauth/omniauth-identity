@@ -109,17 +109,6 @@ module OmniAuth
               def persisted?
                 exists?
               end
-
-              # @!method save
-              # Saves the record to the database.
-              #
-              # @return [Boolean] true if saved successfully, false otherwise
-              # @example
-              #   user = User.new(email: 'user@example.com', password: 'password')
-              #   user.save # => true
-              def save
-                super
-              end
             end
           end
         end

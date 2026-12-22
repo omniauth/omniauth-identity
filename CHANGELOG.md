@@ -85,6 +85,9 @@ Please file a bug if you notice a violation of semantic versioning.
 - kettle-jem-template-20260726-003 - Coverage upload steps now treat Coveralls,
   QLTY, and Codecov as optional, so provider outages do not fail CI when local
   coverage thresholds still pass.
+- `update`, `save_changes`, and `save` with options on models that include
+  `OmniAuth::Identity::Models::Sequel`, which raised `ArgumentError`
+  ([#190](https://github.com/omniauth/omniauth-identity/issues/190)).
 - kettle-jem-template-20260728-002 - Generated RuboCop configs now ignore the
   same `gemfiles/vendor/bundle` tree as `.gitignore`, so vendored dependency
   installs are not reported as project lint debt.
