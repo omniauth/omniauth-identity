@@ -2,6 +2,12 @@
 
 require "combustion"
 
+# Combustion drops and recreates the database it connects to, and a
+# DATABASE_URL from the developer's shell would override the in-memory
+# database from spec/internal/config/database.yml.
+ENV.delete("DATABASE_URL")
+ENV.delete("PRIMARY_DATABASE_URL")
+
 # Initialize Combustion with minimal Rails components
 Combustion.path = "spec/internal"
 
