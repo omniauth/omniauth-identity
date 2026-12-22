@@ -10,8 +10,7 @@ Combustion.initialize! :active_record, :action_controller do
   config.middleware.use OmniAuth::Builder do
     provider :identity,
       fields: %i[name email],
-      model: User,
-      locate_conditions: ->(req) { {email: req.params.fetch("auth_key", req.params["email"])} }
+      model: User
   end
 
   # Session configuration

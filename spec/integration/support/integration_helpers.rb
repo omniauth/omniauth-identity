@@ -40,9 +40,10 @@ module OmniAuthIdentity
 
     LoggerState = Struct.new(:loggers, :log_level_cache, :mutex)
     NULL_LOGGER = NullLogger.new
+    STATE = LoggerState.new({}, {}, Mutex.new)
 
     def state
-      @state ||= LoggerState.new({}, {}, Mutex.new)
+      STATE
     end
 
     def for(framework)
@@ -90,7 +91,7 @@ module OmniAuthIdentity
   module IntegrationHelpers
     module_function
 
-    SPEC_ROOT = Pathname.new(File.expand_path("..", __dir__)).freeze
+    SPEC_ROOT = Pathname.new(File.expand_path("../..", __dir__)).freeze
     REPO_ROOT = SPEC_ROOT.parent.freeze
     TMP_ROOT = REPO_ROOT.join("tmp").freeze
     TMP_DB_ROOT = TMP_ROOT.join("db").freeze
@@ -113,12 +114,15 @@ module OmniAuthIdentity
       framework.to_s.downcase.to_sym
     end
 
+    REGISTRIES = {initializers: {}, truncators: {}}
+    REGISTRY_MUTEX = Mutex.new
+
     def registries
-      @registries ||= {initializers: {}, truncators: {}}
+      REGISTRIES
     end
 
     def registry_mutex
-      @registry_mutex ||= Mutex.new
+      REGISTRY_MUTEX
     end
 
     def register_database_initializer(framework, &block)

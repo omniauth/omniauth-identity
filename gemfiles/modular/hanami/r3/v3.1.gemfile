@@ -4,6 +4,6 @@
 # All marked as require: false to allow selective loading in tests
 
 # Hanami - Full-featured web framework
-# Hanami 2.x requires Ruby 3.1+
-gem "hanami", "~> 2.2", require: false
-gem "hanami-router", "~> 2.2", require: false
+# Hanami 3.x requires Ruby 3.3+
+gem "hanami", "~> 3.1", require: false
+gem "hanami-router", "~> 3.1", require: false

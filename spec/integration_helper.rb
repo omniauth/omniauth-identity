@@ -8,8 +8,9 @@
 require "capybara/rspec"
 require "capybara/dsl"
 
-require_relative "support/shared_examples/integration"
-require_relative "support/integration_helpers"
+require_relative "integration/support/shared_examples"
+require_relative "integration/support/integration_helpers"
+require_relative "integration/support/omniauth"
 
 RSpec.configure do |config|
   config.include Rack::Test::Methods

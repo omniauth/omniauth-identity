@@ -18,8 +18,7 @@ module Dummy
     use OmniAuth::Builder do
       provider :identity,
         fields: %i[name email],
-        model: RodaIdentity,
-        locate_conditions: ->(req) { {email: req.params.fetch("auth_key", req.params["email"])} }
+        model: RodaIdentity
     end
 
     route do |r|
@@ -35,6 +34,13 @@ module Dummy
 
       # Auth routes
       r.on "auth" do
+        # OmniAuth failure endpoint (first, since String below matches "failure" too)
+        r.get "failure" do
+          response.status = 401
+          response["Content-Type"] = "application/json"
+          JSON.generate({error: request.params["message"] || "failure"})
+        end
+
         # OmniAuth callback success endpoint
         r.on String do |provider|
           r.get "callback" do
@@ -48,13 +54,6 @@ module Dummy
             response["Content-Type"] = "application/json"
             JSON.generate({provider: provider, uid: auth&.fetch("uid", nil)})
           end
-        end
-
-        # OmniAuth failure endpoint
-        r.get "failure" do
-          response.status = 401
-          response["Content-Type"] = "application/json"
-          JSON.generate({error: request.params[:message] || "failure"})
         end
       end
     end

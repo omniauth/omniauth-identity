@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# Only run on latest Ruby
-if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
+if omniauth_identity_integration_enabled?("hanami", "hanami-router", "rom-sql")
   require "integration_helper"
   require "rom"
   require "rom-sql"
@@ -13,29 +12,17 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
 
     def app
       Rack::Builder.new do
-        run Dummy::HanamiApp.new
+        run Hanami.app
       end
     end
 
     before do
-      # Set OmniAuth config for integration tests only
       OmniAuth.config.logger = OmniAuthIdentity::IntegrationLogger.for(:hanami)
-      OmniAuth.config.allowed_request_methods = %i[get post]
-      OmniAuth.config.silence_get_warning = true
-
-      OmniAuth.config.on_failure = ->(env) {
-        OmniAuth::FailureEndpoint.new(env).call
-      }
-
-      OmniAuth::Strategies::Identity.option :on_failed_registration, lambda { |_env|
-        Rack::Response.new(["Registration failed"], 422, {}).finish
-      }
-
-      # Clear the identities table before each test
-      HanamiIdentity.delete_all
     end
 
-    it_behaves_like "omniauth identity integration", "hanami"
+    it_behaves_like "omniauth identity integration", "hanami" do
+      let(:model) { HanamiIdentity }
+    end
 
     describe "ROM-specific features" do
       it "uses ROM container and relations" do
@@ -49,7 +36,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "ROM Test",
           email: "rom@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         expect(identity).to be_a(HanamiIdentity)
@@ -63,7 +50,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Locate Test",
           email: "locate@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         identity = HanamiIdentity.locate(email: "locate@example.com")
@@ -77,7 +64,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Auth Test",
           email: "auth@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         identity = HanamiIdentity.locate(email: "auth@example.com")
@@ -90,7 +77,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Timestamp Test",
           email: "timestamp@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         expect(identity[:created_at]).to be_a(Time)
@@ -103,14 +90,14 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "First User",
           email: "duplicate@example.com",
           password: "password123",
-          password_confirmation: "password123",
+          password_confirmation: "password123"
         )
 
         duplicate = HanamiIdentity.create(
           name: "Second User",
           email: "duplicate@example.com",
           password: "password456",
-          password_confirmation: "password456",
+          password_confirmation: "password456"
         )
 
         expect(duplicate.persisted?).to be false
@@ -135,30 +122,19 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Callback Test",
           email: "callback@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         post "/auth/identity/callback",
           {
             auth_key: "callback@example.com",
-            password: "test_password_123",
+            password: "test_password_123"
           },
           {"HTTP_HOST" => "example.org", "rack.url_scheme" => "http"}
 
-        follow_redirect! if last_response.redirect?
-
-        if last_response.status == 200
-          body = JSON.parse(last_response.body)
-          expect(body["provider"]).to eq("identity")
-          expect(body["uid"]).not_to be_nil
-        end
+        expect(last_response).to be_ok
+        expect(JSON.parse(last_response.body)).to eq("provider" => "identity", "uid" => HanamiIdentity.locate(email: "callback@example.com").uid)
       end
-    end
-  end
-else
-  RSpec.describe "Hanami Integration", :integration, integration_framework: :hanami do
-    it "skips tests on Ruby < 3.4" do
-      skip "Hanami integration tests run on latest ruby only, current version: #{RUBY_VERSION}"
     end
   end
 end

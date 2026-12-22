@@ -100,7 +100,7 @@ class RodaIdentity
         email: attributes[:email],
         password_digest: attributes[:password_digest],
         created_at: attributes[:created_at],
-        updated_at: attributes[:updated_at],
+        updated_at: attributes[:updated_at]
       }
       new(identity_data)
     end
@@ -109,6 +109,11 @@ class RodaIdentity
     def ready!(_db = nil)
       # ROM is already initialized, nothing to do
       true
+    end
+
+    # How many identities there are (for testing)
+    def count
+      RODA_ROM_DB[:roda_identities].count
     end
 
     # Clear all identities (for testing)

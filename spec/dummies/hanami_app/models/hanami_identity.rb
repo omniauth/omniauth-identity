@@ -100,7 +100,7 @@ class HanamiIdentity
         email: attributes[:email],
         password_digest: attributes[:password_digest],
         created_at: attributes[:created_at],
-        updated_at: attributes[:updated_at],
+        updated_at: attributes[:updated_at]
       }
       new(identity_data)
     end
@@ -109,6 +109,11 @@ class HanamiIdentity
     def ready!(_db = nil)
       # ROM is already initialized, nothing to do
       true
+    end
+
+    # How many identities there are (for testing)
+    def count
+      HANAMI_ROM_DB[:hanami_identities].count
     end
 
     # Clear all identities (for testing)

@@ -43,6 +43,27 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
       end
     end
 
+    # OmniAuth's test mode answers the request and callback paths itself and leaves the rest to the app,
+    # so the strategy never sees its registration path. The README tells people to turn it off for that.
+    describe "OmniAuth's test mode" do
+      around do |example|
+        begin
+          OmniAuth.config.test_mode = true
+          example.run
+        ensure
+          OmniAuth.config.test_mode = false
+        end
+      end
+
+      it "leaves the registration path to the app" do
+        get "/auth/identity/register"
+        expect(last_response.body).to eq("HELLO!")
+
+        post "/auth/identity/register", {email: "bob.hope@nbc.com"}
+        expect(last_response.body).to eq("HELLO!")
+      end
+    end
+
     describe "path handling" do
       script_names = [nil]
       # The script name root of the path only works in omniauth >= v2

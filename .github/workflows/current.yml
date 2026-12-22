@@ -49,6 +49,29 @@ jobs:
             exec_cmd: "kettle-test"
             rubygems: latest
             bundler: latest
+
+          # Specs against Rails, Sinatra, Roda, and Hanami
+          - ruby: "ruby"
+            appraisal: "integration"
+            os: ubuntu-latest
+            exec_cmd: "kettle-test spec/integration"
+            rubygems: latest
+            bundler: latest
+
+          # The other supported versions of Rails
+          - ruby: "ruby"
+            appraisal: "integration-rails-8-0"
+            os: ubuntu-latest
+            exec_cmd: "kettle-test spec/integration/rails_spec.rb"
+            rubygems: latest
+            bundler: latest
+
+          - ruby: "ruby"
+            appraisal: "integration-rails-7-2"
+            os: ubuntu-latest
+            exec_cmd: "kettle-test spec/integration/rails_spec.rb"
+            rubygems: latest
+            bundler: latest
     # kettle-jem:unfreeze
 
     steps:

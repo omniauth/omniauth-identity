@@ -509,4 +509,18 @@ appraise "perf" do
   eval_gemfile "modular/duel.gemfile"
   eval_gemfile "modular/x_std_libs.gemfile"
 end
+
+# Specs against real web frameworks (see spec/integration/README.md), for .github/workflows/current.yml
+{
+  "integration" => "v8.1",
+  "integration-rails-8-0" => "v8.0",
+  "integration-rails-7-2" => "v7.2"
+}.each do |name, rails|
+  appraise name do
+    eval_gemfile "modular/rails/r3/#{rails}.gemfile"
+    eval_gemfile "modular/integration.gemfile"
+    eval_gemfile "modular/x_std_libs.gemfile"
+    eval_gemfile "modular/rspec.gemfile"
+  end
+end
 # kettle-jem:unfreeze

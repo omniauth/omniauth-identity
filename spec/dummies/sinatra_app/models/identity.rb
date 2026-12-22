@@ -18,7 +18,8 @@ class Identity < Sequel::Model(BOOTSTRAP_DB[:identities])
 
   plugin :timestamps, update_on_create: true
 
-  auth_key :email
+  # Also validates that the email is unique, which `auth_key :email` does not
+  self.auth_key = :email
 
   def self.ready!(db)
     self.dataset = db[:identities]

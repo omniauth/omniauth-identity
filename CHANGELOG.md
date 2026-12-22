@@ -20,6 +20,11 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- Integration specs that register and log in through Rails, Sinatra, Roda, and
+  Hanami apps with Capybara, in the new `integration` appraisals.
+- `OmniAuth::Identity::Models::Rom#persisted?`, which the strategy needs for
+  registration.
+
 - kettle-jem-template-20260720-005 - README Support & Community links now
   include RubyForum.
 - kettle-jem-template-20260726-001 - Projects now include YARD lint
@@ -72,6 +77,14 @@ Please file a bug if you notice a violation of semantic versioning.
 ### Removed
 
 ### Fixed
+
+- Login with `OmniAuth::Identity::Models::Rom`, which raised
+  `NotImplementedError` because `#uid` needs an `#id`.
+- Login with `OmniAuth::Identity::Models::Sequel` and the default
+  `locate_conditions`, which never found an identity because Sequel compared
+  the String key as a literal.
+- `OmniAuth::Identity::Models::Rom#name` is now the identity's own `name`, if
+  it has one, before it falls back to the email.
 
 - kettle-jem-template-20260720-003 - StructuredMerge Git diff driver config now
   uses the installed `smorg-rb` driver command.

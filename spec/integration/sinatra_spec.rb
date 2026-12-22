@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# Only run on latest Ruby
-if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
+if omniauth_identity_integration_enabled?("sinatra", "sequel")
   require "integration_helper"
   require_relative "../dummies/sinatra_app/app"
 
@@ -15,26 +14,13 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
     end
 
     before do
-      # Set OmniAuth config for integration tests only
       OmniAuth.config.logger = OmniAuthIdentity::IntegrationLogger.for(:sinatra)
-      OmniAuth.config.allowed_request_methods = %i[get post]
-      OmniAuth.config.silence_get_warning = true
-
-      OmniAuth.config.on_failure = ->(env) {
-        OmniAuth::FailureEndpoint.new(env).call
-      }
-
-      OmniAuth::Strategies::Identity.option :on_failed_registration, lambda { |env|
-        Rack::Response.new(["Registration failed"], 422, {}).finish
-      }
     end
 
-    it_behaves_like "omniauth identity integration", "sinatra"
-  end
-else
-  RSpec.describe "Sinatra Integration", :integration, integration_framework: :sinatra do
-    it "skips tests on Ruby < 3.4" do
-      skip "Sinatra integration tests run on latest ruby only, current version: #{RUBY_VERSION}"
+    it_behaves_like "omniauth identity integration", "sinatra" do
+      let(:model) { Identity }
+      # Sequel's create raises, which OmniAuth takes to the failure page instead of the form
+      let(:rejection) { "Validation failed" }
     end
   end
 end

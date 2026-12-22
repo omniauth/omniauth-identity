@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# Only run on latest Ruby
-if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
+if omniauth_identity_integration_enabled?("combustion", "rails")
   require "integration_helper"
   require "combustion_helper"
 
@@ -13,24 +12,12 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
     end
 
     before do
-      # Set OmniAuth config for integration tests only
       OmniAuth.config.logger = OmniAuthIdentity::IntegrationLogger.for(:rails)
-      OmniAuth.config.allowed_request_methods = %i[get post]
-      OmniAuth.config.silence_get_warning = true
-
-      OmniAuth.config.on_failure = ->(env) {
-        OmniAuth::FailureEndpoint.new(env).call
-      }
-
-      OmniAuth::Strategies::Identity.option :on_failed_registration, lambda { |_env|
-        Rack::Response.new(["Registration failed"], 422, {}).finish
-      }
-
-      # Clear database before each test
-      User.delete_all
     end
 
-    it_behaves_like "omniauth identity integration", "rails"
+    it_behaves_like "omniauth identity integration", "rails" do
+      let(:model) { User }
+    end
 
     describe "Rails-specific features" do
       it "loads Rails successfully" do
@@ -57,7 +44,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "ActiveRecord Test",
           email: "ar@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         expect(user).to be_persisted
@@ -71,7 +58,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Locate Test",
           email: "locate@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         user = User.find_by(email: "locate@example.com")
@@ -84,7 +71,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Auth Test",
           email: "auth@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         user = User.find_by(email: "auth@example.com")
@@ -97,7 +84,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "First User",
           email: "unique@example.com",
           password: "password123",
-          password_confirmation: "password123",
+          password_confirmation: "password123"
         )
 
         expect {
@@ -105,7 +92,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
             name: "Second User",
             email: "unique@example.com",
             password: "password456",
-            password_confirmation: "password456",
+            password_confirmation: "password456"
           )
         }.to raise_error(ActiveRecord::RecordInvalid, /Email has already been taken/)
       end
@@ -122,7 +109,7 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Timestamp Test",
           email: "timestamp@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         expect(user.created_at).to be_a(Time)
@@ -137,30 +124,19 @@ if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4.0")
           name: "Callback Test",
           email: "callback@example.com",
           password: "test_password_123",
-          password_confirmation: "test_password_123",
+          password_confirmation: "test_password_123"
         )
 
         post "/auth/identity/callback",
           {
             auth_key: "callback@example.com",
-            password: "test_password_123",
+            password: "test_password_123"
           },
           {"HTTP_HOST" => "example.org", "rack.url_scheme" => "http"}
 
-        follow_redirect! if last_response.redirect?
-
-        if last_response.status == 200
-          body = JSON.parse(last_response.body)
-          expect(body["provider"]).to eq("identity")
-          expect(body["uid"]).not_to be_nil
-        end
+        expect(last_response).to be_ok
+        expect(JSON.parse(last_response.body)).to eq("provider" => "identity", "uid" => User.last.uid)
       end
-    end
-  end
-else
-  RSpec.describe "Rails Integration", :integration, integration_framework: :rails do
-    it "skips tests on Ruby < 3.4" do
-      skip "Rails integration tests run on latest ruby only, current version: #{RUBY_VERSION}"
     end
   end
 end
