@@ -180,6 +180,65 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("rom", "
         end
       end
 
+      describe "#uid" do
+        it "is the tuple's id as a String, as in the other adapters" do
+          expect(model_klass.new({id: 1, email: "test@example.com"}).uid).to(eq("1"))
+        end
+
+        it "is nil for an identity without an id" do
+          expect(model_klass.new({email: "test@example.com"}).uid).to(be_nil)
+        end
+      end
+
+      describe "#persisted?" do
+        it "is true for a stored identity" do
+          ROM_CONTAINER.relations[:rom_test_identities].insert(email: "test@example.com", password_digest: "digest")
+
+          expect(model_klass.locate("test@example.com")).to(be_persisted)
+        end
+
+        it "is false for an identity without an id" do
+          expect(model_klass.new({email: "test@example.com"})).not_to(be_persisted)
+        end
+      end
+
+      describe "with the strategy" do
+        let(:app) do
+          identity_model = model_klass
+          Rack::Builder.app do
+            use Rack::Session::Cookie, secret: SecureRandom.hex(32)
+            use OmniAuth::Strategies::Identity, model: identity_model, fields: [:email]
+            run ->(env) { [200, {}, [env["omniauth.auth"].uid]] }
+          end
+        end
+
+        it "logs in" do
+          id = ROM_CONTAINER.relations[:rom_test_identities].insert(email: "test@example.com", password_digest: BCrypt::Password.create("password"))
+
+          post "/auth/identity/callback", {auth_key: "test@example.com", password: "password"}
+
+          expect(last_response.status).to(eq(200))
+          expect(last_response.body).to(eq(id.to_s))
+        end
+
+        it "signs in after registration, when the app defines create" do
+          allow(model_klass).to(receive(:create)) { |attributes| model_klass.new({id: 7, email: attributes[:email]}) }
+
+          post "/auth/identity/register", {email: "test@example.com", password: "password", password_confirmation: "password"}
+
+          expect(last_response.status).to(eq(200))
+          expect(last_response.body).to(eq("7"))
+        end
+
+        it "shows the form again when create returns an identity without an id" do
+          allow(model_klass).to(receive(:create)) { |attributes| model_klass.new({email: attributes[:email]}) }
+
+          post "/auth/identity/register", {email: "test@example.com", password: "password", password_confirmation: "password"}
+
+          expect(last_response.body).to(include("One or more fields were invalid"))
+        end
+      end
+
       describe "#inspect" do
         it "filters password-related attributes from nested ROM identity data" do
           password_digest = BCrypt::Password.create("password")

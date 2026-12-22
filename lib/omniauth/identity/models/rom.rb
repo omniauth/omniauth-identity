@@ -121,12 +121,13 @@ module OmniAuth
         end
 
         # Instance shape matches other adapters for downstream usage
-        attr_reader :uid, :email, :name, :info, :owner
+        # (OmniAuth::Identity::Model#uid is made from the id)
+        attr_reader :id, :email, :name, :info, :owner
 
         def initialize(identity_data, owner_data = nil)
           @identity_data = identity_data
           @owner_data = owner_data
-          @uid = identity_data[:id]
+          @id = identity_data[:id]
           @email = identity_data[:email]
 
           # Prefer owner name if available, else fall back to email
@@ -142,6 +143,14 @@ module OmniAuth
           }
 
           @owner = owner_data
+        end
+
+        # Whether the identity is stored, which is when its tuple has an id.
+        # The strategy asks this after registration, to tell success from failure.
+        #
+        # @return [true, false]
+        def persisted?
+          !id.nil?
         end
 
         # Hash-like access to underlying ROM tuple
