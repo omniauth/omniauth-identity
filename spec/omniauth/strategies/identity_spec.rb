@@ -50,11 +50,10 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
       path_prefixes = ["/auth", "/my_auth", ""]
       provider_names = ["identity", "my_id"]
       script_names.product(path_prefixes, provider_names).each do |script_name, path_prefix, provider_name|
-        ext_base_path = "#{script_name}#{path_prefix}/#{provider_name}"
-        ext_callback_path = "#{ext_base_path}/callback"
-        ext_register_path = "#{ext_base_path}/register"
-
-        context "with base path '#{ext_base_path}'" do
+        context "with base path '#{script_name}#{path_prefix}/#{provider_name}'" do
+          let(:ext_base_path) { "#{script_name}#{path_prefix}/#{provider_name}" }
+          let(:ext_callback_path) { "#{ext_base_path}/callback" }
+          let(:ext_register_path) { "#{ext_base_path}/register" }
           let(:app_options) { {script_name: script_name} }
           let(:identity_options) {
             {enable_registration: true, enable_login: true, path_prefix: path_prefix, name: provider_name}

@@ -37,7 +37,7 @@ Dir.glob(Pathname.new(__dir__).join("support/**/", "*.rb")).each { |f| require f
 #   undefined method 'delete_prefix' for "CONTENT_LENGTH":String
 # This is because delete_prefix was added in Ruby 2.5.
 # So we add it here for older Rubies.
-if VersionGem::Ruby::RUBY_VER < Gem::Version.new("2.5")
+unless String.method_defined?(:delete_prefix)
   require "backports/2.5.0/string/delete_prefix"
 end
 
