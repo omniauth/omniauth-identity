@@ -77,6 +77,9 @@ Please file a bug if you notice a violation of semantic versioning.
   uses the installed `smorg-rb` driver command.
 - kettle-jem-template-20260725-001 - Release pull request branches beginning
   with `feature/release` now run JRuby and TruffleRuby workflows.
+- Login with `OmniAuth::Identity::Models::Sequel` and the default
+  `locate_conditions`, which never found the identity
+  ([#189](https://github.com/omniauth/omniauth-identity/issues/189)).
 - kettle-jem-template-20260726-002 - Generated version files now document their
   version namespace and constants, reducing warning-only YARD lint output.
 - kettle-jem-template-20260726-003 - Coverage upload steps now treat Coveralls,

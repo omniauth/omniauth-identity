@@ -38,6 +38,21 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("sequel"
           allow(model_klass).to(receive(:where).with(args).and_return(["wakka"]))
           expect(model_klass.locate(args)).to(eq("wakka"))
         end
+
+        it "finds a record by a String key, as in the strategy's default locate_conditions" do
+          email = "sequel-locate-#{SecureRandom.hex(4)}@example.com"
+          identity = model_klass.create(email: email, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD)
+
+          expect(model_klass.locate({model_klass.auth_key => email})).to(eq(identity))
+          expect(model_klass.locate({model_klass.auth_key => "other-#{email}"})).to(be_nil)
+        end
+
+        it "takes conditions that aren't a Hash" do
+          email = "sequel-locate-#{SecureRandom.hex(4)}@example.com"
+          identity = model_klass.create(email: email, password: DEFAULT_PASSWORD, password_confirmation: DEFAULT_PASSWORD)
+
+          expect(model_klass.locate(Sequel[:email] =~ email)).to(eq(identity))
+        end
       end
 
       describe "::auth_key=" do

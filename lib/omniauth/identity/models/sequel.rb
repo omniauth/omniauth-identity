@@ -84,11 +84,15 @@ module OmniAuth
                 # Both accept a wide variety of input formats.
                 # See: https://sequel.jeremyevans.net/rdoc/files/doc/querying_rdoc.html#label-Filters
                 #
+                # A Hash may have String keys, as the strategy's default +locate_conditions+ does.
+                # Sequel would compare those as string literals, so they become the Symbols that name columns.
+                #
                 # @param arguments [any] the search criteria
                 # @return [Sequel::Model, nil] the first matching record or nil
                 # @example
                 #   User.locate(email: 'user@example.com')
                 def locate(arguments)
+                  arguments = arguments.map { |key, value| [key.is_a?(String) ? key.to_sym : key, value] }.to_h if arguments.is_a?(Hash)
                   where(arguments).first
                 end
               end
