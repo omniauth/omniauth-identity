@@ -25,8 +25,6 @@ Please file a bug if you notice a violation of semantic versioning.
   ([#26](https://github.com/omniauth/omniauth-identity/issues/26)).
 - Integration specs that register and log in through Rails, Sinatra, Roda, and
   Hanami apps with Capybara, in the new `integration` appraisals.
-- `OmniAuth::Identity::Models::Rom#id` and `#persisted?`, which the strategy
-  needs for login and registration.
 
 - kettle-jem-template-20260720-005 - README Support & Community links now
   include RubyForum.

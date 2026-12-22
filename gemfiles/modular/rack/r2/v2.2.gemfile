@@ -1,2 +1,0 @@
-gem "rack", "~> 2.2", ">= 2.2.21"
-# Rack::Session was part of core rack gem prior to v3
