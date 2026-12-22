@@ -305,12 +305,12 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("activer
 
       context "with a model that raises and doesn't list its registration errors" do
         it "leaves the error to OmniAuth" do
-          allow(OmniAuth.config).to receive(:on_failure).and_return(->(env) { [500, {}, [env["omniauth.error"].message]] })
+          # Old versions of omniauth let the error through, and newer ones hand it to on_failure
+          allow(OmniAuth.config).to receive(:on_failure).and_return(->(env) { raise env["omniauth.error"] })
           allow(anon_ar).to receive(:create).and_raise(ActiveRecord::StatementInvalid, "gone")
-          post "/auth/identity/register", {email: "awesome@example.com"}
 
-          expect(last_response.status).to eq(500)
-          expect(last_response.body).to eq("gone")
+          expect { post "/auth/identity/register", {email: "awesome@example.com"} }
+            .to raise_error(ActiveRecord::StatementInvalid, "gone")
         end
       end
 
