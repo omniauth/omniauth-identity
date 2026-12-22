@@ -54,6 +54,7 @@ RSpec/SpecFilePathFormat:
     OmniAuth: omniauth
 RSpec/Output:
   Exclude:
+    - 'spec/dummies/**/*'
     - 'spec/support/**/*'
     - 'spec/config/**/*'
     - 'spec/fixtures/**/*'
