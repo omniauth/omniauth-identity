@@ -100,6 +100,10 @@ Please file a bug if you notice a violation of semantic versioning.
 - kettle-jem-template-20260730-001 - Gemspec package file enumeration now runs
   relative to the gemspec directory, so release package contents stay correct
   even when the gemspec is loaded from another working directory.
+- A failed registration with `OmniAuth::Identity::Models::Sequel` now shows the
+  form again or calls `on_failed_registration`, as with the other adapters,
+  instead of redirecting to `/auth/failure`
+  ([#192](https://github.com/omniauth/omniauth-identity/issues/192)).
 - kettle-jem-template-20260801-002 - Generated RSpec helpers now normalize
   managed configuration block bindings structurally, preventing mixed block
   parameter names from producing invalid configuration after a merge.
