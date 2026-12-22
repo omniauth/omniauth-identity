@@ -180,6 +180,53 @@ if omniauth_identity_sqlite3_enabled? && omniauth_identity_bundled_gem?("rom", "
         end
       end
 
+      describe "#name" do
+        it "is the identity's own name when it has one and no owner" do
+          identity = model_klass.new({id: 1, email: "jane@example.com", name: "Jane Doe"})
+
+          expect(identity.name).to(eq("Jane Doe"))
+          expect(identity.info).to(eq("email" => "jane@example.com", "name" => "Jane Doe"))
+        end
+
+        it "prefers the owner's name" do
+          identity = model_klass.new({id: 1, email: "jane@example.com", name: "Jane Doe"}, {name: "Owner"})
+
+          expect(identity.name).to(eq("Owner"))
+        end
+
+        it "falls back to the email for a ROM::Struct without a name" do
+          struct = Class.new(ROM::Struct) do
+            attribute :id, ROM::Types::Integer
+            attribute :email, ROM::Types::String
+          end
+          identity = model_klass.new(struct.new(id: 1, email: "jane@example.com"))
+
+          expect(identity.name).to(eq("jane@example.com"))
+        end
+      end
+
+      describe "#uid" do
+        it "is the tuple's id as a string, as in the other adapters" do
+          expect(model_klass.new({id: 1, email: "jane@example.com"}).uid).to(eq("1"))
+        end
+
+        it "is nil for an identity without an id" do
+          expect(model_klass.new({email: "jane@example.com"}).uid).to(be_nil)
+        end
+      end
+
+      describe "#persisted?" do
+        it "is true for a stored identity" do
+          ROM_CONTAINER.relations[:rom_test_identities].insert(email: "jane@example.com", password_digest: "digest")
+
+          expect(model_klass.locate("jane@example.com")).to(be_persisted)
+        end
+
+        it "is false for an identity without an id" do
+          expect(model_klass.new({email: "jane@example.com"})).not_to(be_persisted)
+        end
+      end
+
       describe "#inspect" do
         it "filters password-related attributes from nested ROM identity data" do
           password_digest = BCrypt::Password.create("password")

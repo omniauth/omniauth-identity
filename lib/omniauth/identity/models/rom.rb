@@ -130,13 +130,8 @@ module OmniAuth
           @email = identity_data[:email]
 
           # Prefer owner name if available, else identity name, else fall back to email
-          @name = if owner_data && owner_data[:name]
-            owner_data[:name]
-          elsif identity_data[:name]
-            identity_data[:name]
-          else
-            identity_data[:email]
-          end
+          # (#to_h, because a ROM::Struct raises for an attribute that its relation doesn't have)
+          @name = (owner_data && owner_data[:name]) || identity_data.to_h[:name] || identity_data[:email]
 
           @info = {
             "email" => @email,
@@ -170,7 +165,7 @@ module OmniAuth
         # Required by OmniAuth::Identity strategy
         # @return [Boolean] true if persisted, false otherwise
         def persisted?
-          !@uid.nil? && !@uid.to_s.empty?
+          !@uid.nil?
         end
       end
     end
