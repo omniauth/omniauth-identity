@@ -20,6 +20,12 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- README section on testing registration and login with Capybara, and why
+  OmniAuth's test mode must be off for it
+  ([#26](https://github.com/omniauth/omniauth-identity/issues/26)).
+- Integration specs that register and log in through Rails, Sinatra, Roda, and
+  Hanami apps with Capybara, in the new `integration` appraisals.
+
 - kettle-jem-template-20260720-005 - README Support & Community links now
   include RubyForum.
 - kettle-jem-template-20260726-001 - Projects now include YARD lint
@@ -40,6 +46,10 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+- `OmniAuth::Identity::Models::Rom` now prefers an identity's own `name` for
+  the auth hash when it has one and no owner names it, instead of falling
+  straight back to the email. Apps whose identities have a `name` column but
+  no owner will start to see that name instead of the email.
 - kettle-jem-template-20260716-002 - Gemspecs now ship fewer repository-only
   files, reducing package noise for downstream packagers.
 - kettle-jem-template-20260720-002 - Development Gemfiles now use the released

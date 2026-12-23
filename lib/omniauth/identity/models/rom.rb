@@ -130,12 +130,9 @@ module OmniAuth
           @id = identity_data[:id]
           @email = identity_data[:email]
 
-          # Prefer owner name if available, else fall back to email
-          @name = if owner_data && owner_data[:name]
-            owner_data[:name]
-          else
-            identity_data[:email]
-          end
+          # Prefer owner name if available, else identity name, else fall back to email
+          # (#to_h, because a ROM::Struct raises for an attribute its relation doesn't have)
+          @name = (owner_data && owner_data[:name]) || identity_data.to_h[:name] || identity_data[:email]
 
           @info = {
             "email" => @email,

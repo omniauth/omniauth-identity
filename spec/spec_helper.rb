@@ -69,6 +69,11 @@ def omniauth_identity_bundled_gem?(*names)
   end
 end
 
+# The specs in spec/integration need gems that only the "integration" appraisal bundles.
+def omniauth_identity_integration_enabled?(*gems)
+  RUBY_ENGINE == "ruby" && ["capybara", "sqlite3", *gems].all? { |name| omniauth_identity_bundled_gem?(name) }
+end
+
 def omniauth_identity_service_adapter_enabled?(adapter)
   omniauth_identity_env_truthy?("OMNIAUTH_IDENTITY_ENABLE_SERVICE_ADAPTERS") ||
     omniauth_identity_env_truthy?("OMNIAUTH_IDENTITY_ENABLE_#{adapter}")

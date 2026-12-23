@@ -510,3 +510,27 @@ appraise "perf" do
   eval_gemfile "modular/x_std_libs.gemfile"
 end
 # kettle-jem:unfreeze
+
+# kettle-jem:freeze
+# Specs against real web frameworks (see spec/integration/README.md), for .github/workflows/current.yml
+appraise "integration" do
+  eval_gemfile "modular/rails/r3/v8.1.gemfile"
+  eval_gemfile "modular/integration.gemfile"
+  eval_gemfile "modular/x_std_libs.gemfile"
+  eval_gemfile "modular/rspec.gemfile"
+end
+
+appraise "integration-rails-8-0" do
+  eval_gemfile "modular/rails/r3/v8.0.gemfile"
+  eval_gemfile "modular/integration.gemfile"
+  eval_gemfile "modular/x_std_libs.gemfile"
+  eval_gemfile "modular/rspec.gemfile"
+end
+
+appraise "integration-rails-7-2" do
+  eval_gemfile "modular/rails/r3/v7.2.gemfile"
+  eval_gemfile "modular/integration.gemfile"
+  eval_gemfile "modular/x_std_libs.gemfile"
+  eval_gemfile "modular/rspec.gemfile"
+end
+# kettle-jem:unfreeze
