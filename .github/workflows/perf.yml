@@ -82,7 +82,7 @@ jobs:
           ruby=$(awk -F'"' '/^\[tools\]/ { tools = 1; next } /^\[/ { tools = 0 } tools && $1 ~ /^ruby *= *$/ { print $2; exit }' mise.toml)
           echo "ruby=${ruby:?mise.toml names no Ruby under [tools]}" >> "$GITHUB_OUTPUT"
       # (And whatever else your tests need set up: packages, services.)
-      - uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1.342.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         id: ruby
         with:
           ruby-version: ${{ steps.version.outputs.ruby }}
@@ -109,7 +109,7 @@ jobs:
             [ "$ruby" = "$(ruby_of HEAD)" ] && ruby=
           fi
           echo "ruby=$ruby" >> "$GITHUB_OUTPUT"
-      - uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1.342.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         id: baseline-ruby
         if: steps.baseline.outputs.ruby != ''
         with:
@@ -190,7 +190,7 @@ jobs:
         with:
           name: duel-report
           path: ${{ runner.temp }}/report
-      - uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1.342.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         if: steps.report.outcome == 'success'
         with:
           ruby-version: ruby
@@ -229,7 +229,7 @@ jobs:
     permissions:
       contents: write # to move the branch
     steps:
-      - uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1.342.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ruby
       # Duel's own code, from RubyGems (none of the push's).
@@ -270,7 +270,7 @@ jobs:
     permissions:
       contents: write # to move the badge's branch
     steps:
-      - uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1.342.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ruby
       # Duel's own code, from RubyGems (none of the push's).
