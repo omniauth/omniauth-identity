@@ -86,6 +86,10 @@ jobs:
         id: ruby
         with:
           ruby-version: ${{ steps.version.outputs.ruby }}
+          # (The newest Bundler, as a gem, and so the baseline's Ruby too, from
+          # the lockfile. The one that comes with this Ruby runs only on a Ruby
+          # that comes with the same one, and the baseline's may not.)
+          bundler: latest
           bundler-cache: true
       # When the baseline's mise.toml names another Ruby than this code's,
       # that one is installed too, with its bundle, and linked where Duel
