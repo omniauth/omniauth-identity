@@ -13,7 +13,6 @@ on:
       - "Current MRI"
       - "Runtime Deps @ HEAD"
       - "Dependency Review"
-      - "Heads"
       - "JRuby 10.0"
       - "JRuby 9.2, 9.3 Svc Adapters"
       - "JRuby 9.2, 9.3"
